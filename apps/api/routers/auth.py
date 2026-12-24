@@ -38,7 +38,12 @@ async def telegram_callback(request: Request):
     if not verify_telegram_login(data, TELEGRAM_BOT_TOKEN):
         raise HTTPException(status_code=401, detail="Invalid Telegram login signature")
 
-    telegram_id = int(data.get("id", 0))
+    try:
+        telegram_id = int(data["id"])
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(
+            status_code=401, detail="Invalid Telegram login signature"
+        ) from None
     if telegram_id != TELEGRAM_ALLOWED_ID:
         raise HTTPException(status_code=403, detail="Not authorized")
 
